@@ -130,8 +130,6 @@ def fetch_perenual_details(scientific_name):
 
         data_list = search_res.get("data", [])
 
-        print("Perenual Data --->", data_list)
-
         if not data_list:
             return {}
 

@@ -20,6 +20,13 @@ const PlantIdentification = ({plantDetails, setIsPlant, isPlant, plantImage}) =>
         setIsPlant((prev) => !prev)
   };
 
+  const today = new Date();
+
+    const formattedDate = today.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
   return (
     <section className='relative w-full min-h-screen overflow-y-scroll md:overflow-hidden scrollbar-none md:p-6 p-3'>
 
@@ -125,7 +132,7 @@ const PlantIdentification = ({plantDetails, setIsPlant, isPlant, plantImage}) =>
                                     Source:
                                 </h1>
                                 <p className='text-xl md:text-2xl relative -top-2 md:top-0 text-[#2b532a]'>
-                                    PlantNet
+                                    PlantNet / Internet
                                 </p> 
                             </li>
 
@@ -134,7 +141,7 @@ const PlantIdentification = ({plantDetails, setIsPlant, isPlant, plantImage}) =>
                                     Scan Date:
                                 </h1>
                                 <p className='text-xl md:text-2xl relative -top-2 md:top-0 text-[#2b532a]'>
-                                    Sep 12, 2026
+                                    {formattedDate}
                                 </p> 
                             </li>
                         </ul>

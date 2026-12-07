@@ -31,8 +31,8 @@ export const plantService = {
     plantData: () => API.get('/plant/show_plants'),
     plantDetails: ( id ) => API.get(`/plant/plant_details/${id}`),
     plantRemoveHistory: () => API.delete('/plant/remove_history'),
-    plantRemoveById: ( id ) => API.delete('/plant/remove_history_byid', {params: { id }}),
-    plantCareDetails: ( id ) => API.get(`/plant/care/${id}`),
+    plantRemoveById: ( plant_id ) => API.delete(`/plant/remove_history_byid/${plant_id}`),
+    plantCareDetails: ( plantId ) => API.get(`/plant/care/${plantId}`),
     plantCareSearch: (id) => API.get(`/plant/plant_care/${id}`),
     plantFavorite: (plant_id) => API.put(`/plant/${plant_id}/favorite`),
 }

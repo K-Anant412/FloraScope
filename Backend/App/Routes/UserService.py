@@ -33,12 +33,29 @@ def show_user_details():
         if not user_details:
             return error_response(message="User details not found", status_code=409)
         
+        favorite_plants = [
+            {
+                **plant.to_dict(),
+                'is_favorite': True
+            }
+            for plant in user_details.favorites
+        ]
+        
+        scan_history = [
+            scan.to_dict()
+            for scan in user_details.scans
+        ]
+        
         result = {
             "id": user_details.id,
             "name": user_details.name,
             "email": user_details.email,
             "is_active": user_details.is_active,
-            "created_at": user_details.created_at.isoformat() if user_details.created_at else None
+            "created_at": user_details.created_at.isoformat() if user_details.created_at else None,
+            "favorites": favorite_plants,
+            "total_favorites": len(favorite_plants),
+            "scan_history": scan_history,
+            "total_scans": len(scan_history),
         }
         
         return success_response(message="User found", data=result)

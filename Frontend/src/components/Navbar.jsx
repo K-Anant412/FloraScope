@@ -15,6 +15,8 @@ import camera from '../assets/Desktop_image/camera.png';
       setIsMenu((prev) => !prev)
     };
 
+    const user_exist = localStorage.getItem('user');
+
     return (
       <>
         <nav className='relative z-50 shrink-0 h-15 w-full md:p-6 p-3 md:border-r-2 border-b-2 md:flex hidden items-center bg-white md:mt-3 md:w-[95%] md:rounded-3xl transition-all duration-200 '>
@@ -31,27 +33,23 @@ import camera from '../assets/Desktop_image/camera.png';
                 {/* ---Navigation Menu--- */}
                 <ul className='shrink-0 h-full w-fit p-2 hidden md:flex items-center justify-center mt-2 ml-6 gap-3'>
                   <NavLink
-                    to='/plantinfo'
-                    className='min-w-20 h-fit py-1 flex items-center justify-center text-[18px] font-["nunito"] px-2 border rounded-2xl border-white font-bold text-gray-600 transition-all duration-150 hover:text-gray-700 hover:border-gray-200 hover:bg-[#E8F5E9]'
-                    >
-                    Uploads
-                  </NavLink>
-                  <NavLink
                     to='/gallery'
                     className='min-w-20 h-fit py-1 flex items-center justify-center text-[18px] font-["nunito"] px-2 border rounded-2xl border-white font-bold text-gray-600 transition-all duration-150 hover:text-gray-700 hover:border-gray-200 hover:bg-[#E8F5E9]'
                     >
                     Gallery
                   </NavLink>
-                  <li
-                    // onClick={handleProfile} 
+                  <NavLink
+                    to='/profile'
                     className='min-w-20 h-fit py-1 flex items-center justify-center text-[18px] font-["nunito"] px-2 border rounded-2xl border-white font-bold text-gray-600 transition-all duration-150 hover:text-gray-700 hover:border-gray-200 hover:bg-[#E8F5E9]'
                     >
                     Profile
-                  </li>
+                  </NavLink>
                   
                 </ul>
 
-                <div className=' hidden shrink-0 h-fit p-2 w-[65%] md:flex items-center justify-end gap-3'>
+                {
+                  user_exist ? "":
+                  <div className=' hidden shrink-0 h-fit p-2 w-[73%] md:flex items-center justify-end gap-3 border'>
                   <NavLink
                     to='/login' 
                     className='h-fit min-w-20 border flex items-center justify-center text-[19px] font-["nunito"] font-bold text-gray-700 rounded-2xl transition-all duration-200 hover:bg-gray-200'
@@ -66,6 +64,7 @@ import camera from '../assets/Desktop_image/camera.png';
                     Sig up
                   </NavLink>
                 </div>
+                }
 
                 <button
                   onClick={handleMenu} 
@@ -82,10 +81,11 @@ import camera from '../assets/Desktop_image/camera.png';
                       className='text-[19px] font-["nunito"] font-semibold text-gray-600 flex items-center justify-center w-full transition-all duration-200 hover:bg-gray-200 py-1'>
                       Upload
                     </NavLink>
-                    <button  
+                    <NavLink
+                      to='/profile'  
                       className='text-[19px] font-["nunito"] font-semibold text-gray-600 flex items-center justify-center w-full transition-all duration-200 hover:bg-gray-200 py-1'>
                       Profile
-                    </button>
+                    </NavLink>
                     <button className='text-[19px] font-["nunito"] font-semibold text-gray-600 flex items-center justify-center w-full transition-all duration-200 hover:bg-gray-200 py-1'>Sign-up</button>
                     <button className='text-[19px] font-["nunito"] font-semibold text-gray-600 flex items-center justify-center w-full transition-all duration-200 hover:bg-gray-200 py-1'>Login</button>
 

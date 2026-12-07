@@ -1,4 +1,4 @@
-from App.models import Scan_history, Plant, Plant_care, User
+from App.models import Scan_history, Plant, Plant_care, User, user_favorites
 from App.Utils.Response import (
     error_response,
     success_response,
@@ -7,6 +7,7 @@ from App.Utils.Response import (
     fetch_perenual_details,
     create_care_guide,
 )
+import traceback
 from App.Routes.PlantCare import get_plant_care
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required, get_jwt_identity
@@ -210,7 +211,6 @@ def show_all_plants():
                 Plant.common_name,
                 Plant.scientific_name,
                 Plant.image_url,
-                Plant.is_favorite,
                 Scan_history.scan_timestamp,
             ).join(Scan_history, Plant.id == Scan_history.plant_id)
         ).all()
@@ -227,7 +227,6 @@ def show_all_plants():
                     "scientific_name": plant.scientific_name,
                     "scanned_at": plant.scan_timestamp,
                     "image": plant.image_url,
-                    "favorite": plant.is_favorite,
                 }
             )
 
@@ -238,12 +237,15 @@ def show_all_plants():
 
 
 @service_route.route("/plant_details/<int:id>", methods=["GET"])
+@jwt_required()
 def show_plant_details(id):
     """
     Get inforamtion about plant
     ---
     tags:
         - Plant details
+    security:
+        - Bearer: []
     parameters:
         - in: path
           name: id
@@ -264,6 +266,9 @@ def show_plant_details(id):
         if not data:
             return error_response(message="No such plant stored yet.")
 
+        current_user = int(get_jwt_identity())
+        user = db.session.get(User, current_user)
+
         plant = []
         for info in data:
             plant.append(
@@ -279,6 +284,7 @@ def show_plant_details(id):
                     "image": info.plant.image_url,
                     "family": info.plant.family,
                     "disc": info.plant.description,
+                    "is_care": info.plant.is_care,
                     "pet_toxicity_level": info.plant.pet_toxicity_level ,
                     "human_toxicity_level": (
                         info.plant.human_toxicity_level 
@@ -290,7 +296,7 @@ def show_plant_details(id):
                         info.plant.human_toxicity_description 
                     ),
                     "medicinal_uses": info.plant.medicinal_uses ,
-                    "is_favorite": info.plant.is_favorite ,
+                    "is_favorite": info.plant in user.favorites if user else None ,
                 }
             )
 
@@ -492,9 +498,8 @@ def delete_single_plant_history(plant_id):
         user_scan = Scan_history.query.filter_by(
             user_id=current_user_id, plant_id=plant_id
         ).first()
-
         if not user_scan:
-            return error_response(message="User not found.", status_code=404)
+            return error_response(message="History for user not found.", status_code=404)
 
         plant = Plant.query.get(plant_id)
         if not plant:
@@ -635,6 +640,7 @@ def get_plant_care_details(id):
         )
 
         db.session.add(new_care)
+        Plant.is_care=True
         db.session.commit()
 
         return success_response(
@@ -646,7 +652,7 @@ def get_plant_care_details(id):
         return error_response(str(e))
 
 
-@service_route.route("/plant/<int:plant_id>/favorite", methods=["PUT"])
+@service_route.route("/<int:plant_id>/favorite", methods=["PUT"])
 @jwt_required()
 def toggle_favorite(plant_id):
     """
@@ -671,19 +677,77 @@ def toggle_favorite(plant_id):
         description: Internal server error
     """
     try:
+        current_user_id = int(get_jwt_identity())
+        user = User.query.get(current_user_id);
+        if not current_user_id:
+            return error_response(
+                message='user not found, please log in.',
+                status_code=404
+            )
+        
         plant = Plant.query.get(plant_id)
 
         if not plant:
             return error_response(message="Plant not found.", status_code=404)
 
-        plant.is_favorite = not plant.is_favorite
+        existing_favorites = db.session.query(user_favorites).filter_by(
+            user_id = current_user_id,
+            plant_id = plant_id
+        ).first()
+        
+        if existing_favorites:
+            db.session.execute(
+                user_favorites.delete().where(
+                    user_favorites.c.user_id == current_user_id,
+                    user_favorites.c.plant_id == plant_id
+                )
+            )
+            message = "Plant removed from favorites."
+            is_favorite = False
+
+        else:
+            db.session.execute(
+                user_favorites.insert().values(
+                    user_id=current_user_id,
+                    plant_id=plant_id
+                )
+            )
+            message = "Plant added to favorites."
+            is_favorite = True
+
         db.session.commit()
 
         return success_response(
-            message=f"Plant {'added to' if plant.is_favorite else 'removed from'} favorites.",
-            data=plant.to_dict(),
+            message=message,
+            data={
+                **plant.to_dict(),
+                "is_favorite": is_favorite
+            }
         )
-
+                
+        # if plant in User.favorites:
+        #     user.favorites.remove(plant)
+        #     message = "plant is removed from favorites."
+        #     is_favorites = False
+        # else:
+        #     user.favorites.append(plant)
+        #     message = "plant is added to favorites."
+        #     is_favorites = True
+                
+        # db.session.commit()
+        
+        # return success_response(
+        #     message=message,
+        #     data={
+        #         **plant.to_dict(),
+        #         "is_favorites" : is_favorites
+        #     }
+        # )
     except Exception as e:
         db.session.rollback()
-        return error_response(str(e))
+        traceback.print_exc()
+
+        return error_response(
+            message=f"Internal server error: {str(e)}",
+            status_code=500
+        )

@@ -1,6 +1,21 @@
 from datetime import datetime, timezone
 from App import db
 
+user_favorites = db.Table(
+    "user_favorites",
+    db.Column(
+        "user_id",
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="CASCADE"),
+        primary_key=True
+    ),
+    db.Column(
+        "plant_id",
+        db.Integer,
+        db.ForeignKey("plant.id", ondelete="CASCADE"),
+        primary_key=True
+    )
+)
 
 class User(db.Model):
     """Application users"""
@@ -18,6 +33,13 @@ class User(db.Model):
     scans = db.relationship(
         "Scan_history", backref="user", lazy=True, cascade="all, delete-orphan"
     )
+    
+    favorites = db.relationship(
+    "Plant",
+        secondary=user_favorites,
+        back_populates="favorited_by",
+        lazy="select"
+    )
 
     def to_dict(self):
         return {
@@ -27,7 +49,6 @@ class User(db.Model):
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
-
 
 class Plant(db.Model):
     """Plant information table"""
@@ -45,8 +66,12 @@ class Plant(db.Model):
     pet_toxicity_description = db.Column(db.Text)
     human_toxicity_description = db.Column(db.Text)
     medicinal_uses = db.Column(db.Text)
-    is_favorite = db.Column(
-        db.Boolean, default=False, server_default=db.text("0"), nullable=False
+    is_care = db.Column(db.Boolean, default=False, nullable=False)
+    favorited_by = db.relationship(
+        "User",
+        secondary=user_favorites,
+        back_populates="favorites",
+        lazy="select"
     )
     perenual_species_id = db.Column(db.Integer, unique=True, nullable=True, index=True)
 
@@ -70,7 +95,6 @@ class Plant(db.Model):
             "image_url": self.image_url,
             "family": self.family,
             "description": self.description,
-            "is_favorite": self.is_favorite,
         }
 
 
